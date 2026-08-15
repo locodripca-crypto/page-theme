@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOID // Dark Purple Interactive</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        void: {
+                            black: '#000000',
+                            darkest: '#0a0012',
+                            dark: '#1a002b',
+                            purple: '#4a0080',
+                            neon: '#b026ff',
+                            light: '#e0b3ff'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        display: ['Syncopate', 'sans-serif'],
+                    },
+                    animation: {
+                        'glow-pulse': 'glow 3s ease-in-out infinite alternate',
+                        'float': 'float 6s ease-in-out infinite',
+                        'spin-slow': 'spin 15s linear infinite',
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { textShadow: '0 0 10px #b026ff, 0 0 20px #b026ff' },
+                            '100%': { textShadow: '0 0 20px #b026ff, 0 0 40px #b026ff, 0 0 60px #b026ff' }
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+            cursor: none; /* Hide default cursor for custom interactive one */
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a002b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a0080;
+        }
+
+        /* Interactive Cursor Elements */
+        .cursor-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #b026ff;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px #b026ff;
+            transition: width 0.2s, height 0.2s;
+        }
+
+        .cursor-ring {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(176, 38, 255, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out, width 0.3s, height 0.3s, border-color 0.3s, background-color 0.3s;
+        }
+
+        .hover-target:hover ~ .cursor-dot {
+            width: 0px;
+            height: 0px;
+        }
+
+        .hover-target:hover ~ .cursor-ring {
+            width: 60px;
+            height: 60px;
+            border-color: #b026ff;
+            background-color: rgba(176, 38, 255, 0.1);
+            backdrop-filter: blur(2px);
+        }
+
+        /* Glassmorphism utility */
+        .glass-panel {
+            background: rgba(26, 0, 43, 0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(176, 38, 255, 0.2);
+        }
+
+        /* Neon Text Gradient */
+        .text-gradient-purple {
+            background: linear-gradient(to right, #b026ff, #e0b3ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="selection:bg-void-neon selection:text-white relative">
+
+    <!-- Custom Mouse Elements -->
+    <div id="cursor-dot" class="cursor-dot hidden md:block"></div>
+    <div id="cursor-ring" class="cursor-ring hidden md:block"></div>
+
+    <!-- Background Interactive Canvas (Absolute positioned behind everything) -->
+    <canvas id="particle-canvas" class="fixed inset-0 z-0 pointer-events-none w-full h-full"></canvas>
+
+    <!-- Floating Interactive Background Logo (Acts as a living element drifting in the void) -->
+    <div id="floating-bg-logo" class="fixed top-0 left-0 z-[1] select-none pointer-events-none md:pointer-events-auto hover-target flex flex-col items-center justify-center p-4 transition-opacity duration-300" style="width: 160px; height: 160px; will-change: transform, opacity;">
+        <!-- Glowing Futuristic SVG Logo -->
+        <svg viewBox="0 0 100 100" class="w-full h-full filter drop-shadow-[0_0_20px_rgba(176,38,255,0.7)]">
+            <defs>
+                <linearGradient id="logo-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#b026ff" />
+                    <stop offset="100%" stop-color="#4a0080" />
+                </linearGradient>
+            </defs>
+            <!-- Rotating Tech Ring -->
+            <circle cx="50" cy="50" r="42" fill="none" stroke="url(#logo-gradient)" stroke-width="2" stroke-dasharray="8 6 2 6" class="animate-spin-slow origin-center" style="transform-origin: center;" />
+            <!-- Outer Core Ring -->
+            <circle cx="50" cy="50" r="35" fill="none" stroke="#4a0080" stroke-width="1" stroke-opacity="0.5" />
+            <!-- Central Infinity Emblem -->
+            <path d="M36 50 C36 43, 44 43, 50 50 C56 57, 64 57, 64 50 C64 43, 56 43, 50 50 C44 57, 36 57, 36 50 Z" 
+                  fill="none" stroke="url(#logo-gradient)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Glowing energy core dot -->
+            <circle cx="50" cy="50" r="3" fill="#e0b3ff" class="animate-pulse" />
+        </svg>
+        <span class="text-void-light/50 font-display text-[9px] tracking-[0.5em] uppercase mt-2">VOID CORE</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b-0 border-void-purple/30">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="#" class="hover-target font-display font-bold text-2xl tracking-widest text-white group flex items-center gap-2">
+                <i class="fa-solid fa-infinity text-void-neon group-hover:animate-spin-slow"></i>
+                <span class="group-hover:text-void-neon transition-colors duration-500">VOID</span>
+            </a>
+            <div class="hidden md:flex space-x-8 text-sm font-semibold tracking-widest uppercase">
+                <a href="#explore" class="hover-target text-void-light hover:text-void-neon transition-colors">Explore</a>
+                <a href="#nexus" class="hover-target text-void-light hover:text-void-neon transition-colors">Nexus</a>
+                <a href="#connect" class="hover-target text-void-light hover:text-void-neon transition-colors">Connect</a>
+            </div>
+            <button class="hover-target w-10 h-10 rounded-full border border-void-neon text-void-neon flex items-center justify-center hover:bg-void-neon hover:text-black transition-all shadow-[0_0_15px_rgba(176,38,255,0.3)]">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center z-10 px-4 overflow-hidden pt-20">
+        <!-- Abstract glowing orbs behind text -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-void-neon rounded-full opacity-[0.15] blur-[100px] pointer-events-none mix-blend-screen animate-pulse"></div>
+        
+        <div class="text-center max-w-5xl mx-auto relative z-10 space-y-8 animate-float">
+            <h2 class="text-void-neon font-mono text-sm sm:text-base tracking-[0.5em] uppercase mb-4 opacity-80">
+                System Initialization Complete
+            </h2>
+            <h1 class="font-display text-5xl sm:text-7xl md:text-9xl font-bold uppercase tracking-tighter leading-none animate-glow-pulse">
+                INTO THE <br> <span class="text-gradient-purple">UNKNOWN</span>
+            </h1>
+            <p class="text-void-light/80 text-lg sm:text-xl max-w-2xl mx-auto font-light leading-relaxed">
+                Immerse yourself in a pitch-black interactive experience driven by dark matter and neon purples.
+            </p>
+            
+            <div class="pt-8 flex justify-center">
+                <a href="#explore" class="hover-target group relative px-8 py-4 bg-void-darkest border border-void-neon text-white font-display uppercase tracking-widest text-sm overflow-hidden rounded-sm transition-all hover:shadow-[0_0_30px_rgba(176,38,255,0.6)]">
+                    <div class="absolute inset-0 bg-void-neon w-0 group-hover:w-full transition-all duration-500 ease-out z-0"></div>
+                    <span class="relative z-10 group-hover:text-black font-bold transition-colors duration-500 flex items-center gap-3">
+                        Initiate Sequence <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Grid Section -->
+    <section id="explore" class="relative z-10 py-32 px-6 bg-gradient-to-b from-transparent via-void-dark to-black">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-16 text-center">
+                <h3 class="font-display text-3xl md:text-5xl uppercase tracking-wider mb-4"><span class="text-void-neon">Data</span> Nodes</h3>
+                <div class="w-24 h-1 bg-void-neon mx-auto rounded shadow-[0_0_10px_#b026ff]"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="tilt-card hover-target glass-panel p-8 rounded-xl border border-void-purple/50 hover:border-void-neon transition-all duration-500 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-void-neon/20 rounded-full blur-[40px] group-hover:bg-void-neon/40 transition-colors"></div>
+                    <i class="fa-solid fa-cube text-4xl text-void-neon mb-6 transform group-hover:scale-110 group-hover:rotate-12 transition-transform duration-500"></i>
+                    <h4 class="font-display font-bold text-xl uppercase mb-3">Tesseract</h4>
+                    <p class="text-void-light/70 text-sm leading-relaxed">Multidimensional structures rendered in deep space purples. Hover to interact with the underlying geometric physics.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="tilt-card hover-target glass-panel p-8 rounded-xl border border-void-purple/50 hover:border-void-neon transition-all duration-500 group relative overflow-hidden md:-translate-y-8">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-void-neon/20 rounded-full blur-[40px] group-hover:bg-void-neon/40 transition-colors"></div>
+                    <i class="fa-solid fa-network-wired text-4xl text-void-neon mb-6 transform group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-500"></i>
+                    <h4 class="font-display font-bold text-xl uppercase mb-3">Neural Link</h4>
+                    <p class="text-void-light/70 text-sm leading-relaxed">Connected pathways illuminating the pitch black void. Every interaction sends pulses through the network.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="tilt-card hover-target glass-panel p-8 rounded-xl border border-void-purple/50 hover:border-void-neon transition-all duration-500 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-void-neon/20 rounded-full blur-[40px] group-hover:bg-void-neon/40 transition-colors"></div>
+                    <i class="fa-solid fa-atom text-4xl text-void-neon mb-6 transform group-hover:scale-110 group-hover:rotate-180 transition-transform duration-700"></i>
+                    <h4 class="font-display font-bold text-xl uppercase mb-3">Dark Matter</h4>
+                    <p class="text-void-light/70 text-sm leading-relaxed">Harnessing the unseen forces. Watch as particles in the background react to your movement across the screen.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Infinite Marquee Banner -->
+    <div class="relative z-10 bg-void-neon py-3 border-y border-void-purple overflow-hidden flex whitespace-nowrap">
+        <div class="animate-[marquee_20s_linear_infinite] flex items-center gap-8 font-display font-bold text-black uppercase tracking-widest text-sm">
+            <span>FULLY ANIMATED EXPERIENCES</span> <i class="fa-solid fa-asterisk"></i>
+            <span>PITCH BLACK DESIGN</span> <i class="fa-solid fa-asterisk"></i>
+            <span>DARK PURPLE AESTHETIC</span> <i class="fa-solid fa-asterisk"></i>
+            <span>FULLY ANIMATED EXPERIENCES</span> <i class="fa-solid fa-asterisk"></i>
+            <span>PITCH BLACK DESIGN</span> <i class="fa-solid fa-asterisk"></i>
+            <span>DARK PURPLE AESTHETIC</span> <i class="fa-solid fa-asterisk"></i>
+            <span>FULLY ANIMATED EXPERIENCES</span> <i class="fa-solid fa-asterisk"></i>
+            <span>PITCH BLACK DESIGN</span> <i class="fa-solid fa-asterisk"></i>
+            <span>DARK PURPLE AESTHETIC</span> <i class="fa-solid fa-asterisk"></i>
+        </div>
+    </div>
+    <style>
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+    </style>
+
+    <!-- Footer -->
+    <footer class="relative z-10 bg-black pt-24 pb-12 px-6 border-t border-void-purple/30">
+        <div class="max-w-7xl mx-auto text-center space-y-8">
+            <div class="inline-block hover-target cursor-pointer group">
+                <i class="fa-solid fa-fingerprint text-5xl text-void-purple group-hover:text-void-neon transition-colors duration-300"></i>
+            </div>
+            <p class="font-display text-sm uppercase tracking-[0.3em] text-void-light/50">End of Transmission</p>
+            <div class="flex justify-center space-x-6 pt-8">
+                <a href="#" class="hover-target text-void-purple hover:text-void-neon hover:shadow-[0_0_10px_#b026ff] transition-all rounded-full p-2"><i class="fa-brands fa-github text-xl"></i></a>
+                <a href="#" class="hover-target text-void-purple hover:text-void-neon hover:shadow-[0_0_10px_#b026ff] transition-all rounded-full p-2"><i class="fa-brands fa-twitter text-xl"></i></a>
+                <a href="#" class="hover-target text-void-purple hover:text-void-neon hover:shadow-[0_0_10px_#b026ff] transition-all rounded-full p-2"><i class="fa-brands fa-discord text-xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- CUSTOM CURSOR LOGIC ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            cursorDot.style.left = `${mouseX}px`;
+            cursorDot.style.top = `${mouseY}px`;
+            
+            // Add a slight delay to the ring for a smooth trailing effect
+            setTimeout(() => {
+                cursorRing.style.left = `${mouseX}px`;
+                cursorRing.style.top = `${mouseY}px`;
+            }, 50);
+        });
+
+        // --- FLOATING BACKGROUND LOGO PHYSICS ---
+        const floatingLogo = document.getElementById('floating-bg-logo');
+        let logoX = Math.random() * (window.innerWidth - 200) + 50;
+        let logoY = Math.random() * (window.innerHeight - 200) + 50;
+        let logoVX = (Math.random() - 0.5) * 1.2; // Slow organic drift speed
+        let logoVY = (Math.random() - 0.5) * 1.2;
+        let logoRotation = 0;
+        const logoRotSpeed = 0.15; // Independent slow tumble rotation
+
+        function updateFloatingLogo() {
+            const logoWidth = 160;
+            const logoHeight = 160;
+
+            // Apply displacement velocities
+            logoX += logoVX;
+            logoY += logoVY;
+            logoRotation += logoRotSpeed;
+
+            // Bounce mechanics off window frame boundaries
+            if (logoX <= 0) {
+                logoX = 0;
+                logoVX = Math.abs(logoVX);
+            } else if (logoX >= window.innerWidth - logoWidth) {
+                logoX = window.innerWidth - logoWidth;
+                logoVX = -Math.abs(logoVX);
+            }
+
+            if (logoY <= 0) {
+                logoY = 0;
+                logoVY = Math.abs(logoVY);
+            } else if (logoY >= window.innerHeight - logoHeight) {
+                logoY = window.innerHeight - logoHeight;
+                logoVY = -Math.abs(logoVY);
+            }
+
+            // Interactive evasion: Repel floating logo from cursor position
+            let dx = mouseX - (logoX + logoWidth / 2);
+            let dy = mouseY - (logoY + logoHeight / 2);
+            let distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 250) {
+                // Subtle push force inversely proportional to distance
+                const force = (250 - distance) / 250;
+                logoVX -= (dx / distance) * force * 0.25;
+                logoVY -= (dy / distance) * force * 0.25;
+
+                // Restrict maximum physics escape velocity
+                const speed = Math.sqrt(logoVX * logoVX + logoVY * logoVY);
+                const maxSpeed = 3.5;
+                if (speed > maxSpeed) {
+                    logoVX = (logoVX / speed) * maxSpeed;
+                    logoVY = (logoVY / speed) * maxSpeed;
+                }
+                
+                // Amplify visibility and glowing effect when mouse is close
+                floatingLogo.style.opacity = (0.25 + force * 0.5).toFixed(2);
+            } else {
+                // Gradual decay back to default slow drift
+                logoVX *= 0.98;
+                logoVY *= 0.98;
+
+                const speed = Math.sqrt(logoVX * logoVX + logoVY * logoVY);
+                if (speed < 0.6) {
+                    logoVX = (logoVX / (speed || 1)) * 0.6;
+                    logoVY = (logoVY / (speed || 1)) * 0.6;
+                }
+                floatingLogo.style.opacity = '0.25';
+            }
+
+            // Render modern hardware-accelerated transformations
+            floatingLogo.style.transform = `translate3d(${logoX}px, ${logoY}px, 0) rotate(${logoRotation}deg)`;
+            requestAnimationFrame(updateFloatingLogo);
+        }
+
+        // Initialize organic float engine
+        updateFloatingLogo();
+
+        // --- 3D TILT EFFECT FOR CARDS ---
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -10; // Max rotation degrees
+                const rotateY = ((x - centerX) / centerX) * 10;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                card.style.zIndex = "10";
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                card.style.zIndex = "1";
+            });
+        });
+
+        // --- INTERACTIVE BACKGROUND PARTICLE NETWORK ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        // Ensure canvas fills window
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        });
+
+        // Particle Class
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+            }
+
+            // Draw particle
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                // Add glow to particles
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#b026ff';
+                ctx.fill();
+                ctx.shadowBlur = 0; // Reset for lines
+            }
+
+            // Update particle position
+            update() {
+                // Bounce off edges
+                if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+                if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+
+                // Mouse interactivity (repel)
+                let dx = mouseX - this.x;
+                let dy = mouseY - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                
+                // Repel distance
+                if (distance < 150) {
+                    const forceDirectionX = dx / distance;
+                    const forceDirectionY = dy / distance;
+                    const maxDistance = 150;
+                    const force = (maxDistance - distance) / maxDistance;
+                    const directionX = forceDirectionX * force * 5;
+                    const directionY = forceDirectionY * force * 5;
+
+                    this.x -= directionX;
+                    this.y -= directionY;
+                }
+
+                // Move particle
+                this.x += this.directionX;
+                this.y += this.directionY;
+
+                this.draw();
+            }
+        }
+
+        // Create particle array
+        function initParticles() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 15000;
+            // Cap particles to maintain performance
+            if (numberOfParticles > 100) numberOfParticles = 100;
+            
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 2) - 1;
+                let directionY = (Math.random() * 2) - 1;
+                
+                // Mix of purples
+                const colors = ['#b026ff', '#4a0080', '#e0b3ff', '#6a0dad'];
+                let color = colors[Math.floor(Math.random() * colors.length)];
+
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        // Draw connecting lines between particles
+        function connectParticles() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x))
+                                 + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    
+                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                        opacityValue = 1 - (distance / 20000);
+                        ctx.strokeStyle = `rgba(176, 38, 255, ${opacityValue * 0.5})`; // Purple lines
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        // Animation Loop
+        function animateCanvas() {
+            requestAnimationFrame(animateCanvas);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connectParticles();
+        }
+
+        // Start
+        initParticles();
+        animateCanvas();
+    </script>
+</body>
+</html>
